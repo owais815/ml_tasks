@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 8</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#818cf8,#34d399);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.8vw,50px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#818cf8,#34d399);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.4);color:var(--accent2);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px;}
+.card-sub{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+.formula{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:8px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent2);margin-bottom:10px;}
+/* comparison table */
+.cmp-table{border-collapse:collapse;width:100%;max-width:860px;margin-top:20px;}
+.cmp-table th{background:rgba(99,102,241,.12);color:var(--accent2);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 14px;text-align:left;}
+.cmp-table td{padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--border);vertical-align:top;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;}
+.badge.good{background:rgba(52,211,153,.15);color:#34d399;} .badge.warn{background:rgba(251,191,36,.15);color:#fbbf24;} .badge.info{background:rgba(129,140,248,.15);color:#818cf8;}
+/* algorithm tags */
+.algo-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;}
+.algo-tag{padding:6px 14px;border-radius:6px;font-size:13px;font-weight:500;}
+.algo-tag.yes{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:var(--green);}
+.algo-tag.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:var(--red);}
+.checklist{display:flex;flex-direction:column;gap:13px;max-width:700px;width:100%;margin-top:18px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14.5px;color:var(--text);line-height:1.5;}.ct span{color:var(--accent2);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--accent2);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 8</div>
+  <h1 class="hero a2">Feature<br>Scaling</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">Adjusting the range of numbers so all features are comparable — without this, models think big numbers are more important</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">Why Scaling Matters</h2>
+  <p class="sub a3">Without scaling, <strong style="color:#fff;">income (£50,000)</strong> would dominate <strong style="color:#fff;">age (35)</strong> — just because the number is bigger</p>
+  <div style="margin-top:20px;width:100%;max-width:800px;" class="a4">
+    <p style="font-size:14px;font-weight:600;color:var(--muted);margin-bottom:12px;">MUST SCALE (distance/gradient-based):</p>
+    <div class="algo-tags">
+      <span class="algo-tag yes">✓ KNN</span>
+      <span class="algo-tag yes">✓ Linear Regression</span>
+      <span class="algo-tag yes">✓ SVM</span>
+      <span class="algo-tag yes">✓ Neural Networks</span>
+      <span class="algo-tag yes">✓ PCA</span>
+    </div>
+    <p style="font-size:14px;font-weight:600;color:var(--muted);margin:16px 0 12px;">SKIP SCALING (tree-based, split on thresholds):</p>
+    <div class="algo-tags">
+      <span class="algo-tag no">✗ Decision Trees</span>
+      <span class="algo-tag no">✗ Random Forest</span>
+      <span class="algo-tag no">✗ XGBoost</span>
+      <span class="algo-tag no">✗ LightGBM</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Three Scalers</div>
+  <h2 class="heading a2">Min-Max · Standard · Robust</h2>
+  <div class="three-col a3">
+    <div class="card" style="border-top:3px solid #818cf8;">
+      <div class="card-title" style="color:#818cf8;">Min-Max</div>
+      <div class="card-sub">Normalisation</div>
+      <div class="formula">(x − min) / (max − min)</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Result: 0 to 1<br>Best for: neural networks, image data<br><span style="color:#f87171;">⚠ Sensitive to outliers</span></p>
+    </div>
+    <div class="card" style="border-top:3px solid #34d399;">
+      <div class="card-title" style="color:#34d399;">Standard Scaler</div>
+      <div class="card-sub">Standardisation</div>
+      <div class="formula">(x − mean) / std_dev</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Result: mean=0, std=1<br>Best for: most ML models<br><span style="color:#34d399;">✓ Most common choice</span></p>
+    </div>
+    <div class="card" style="border-top:3px solid #fbbf24;">
+      <div class="card-title" style="color:#fbbf24;">Robust Scaler</div>
+      <div class="card-sub">IQR-based</div>
+      <div class="formula">(x − median) / IQR</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Result: centred at median<br>Best for: data with outliers<br><span style="color:#fbbf24;">✓ Outlier-resistant</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Section 2 &amp; 3</div>
+  <h2 class="heading a2">Applying Scalers in Code</h2>
+  <div class="code-block a3">
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> MinMaxScaler, StandardScaler, RobustScaler<br><br>
+<span class="cm"># Min-Max: scale to 0–1</span><br>
+scaler = MinMaxScaler()<br>
+df_scaled = scaler.<span class="fn">fit_transform</span>(df[numeric_cols])<br><br>
+<span class="cm"># Standard: mean=0, std=1 (most common)</span><br>
+scaler = StandardScaler()<br>
+df_scaled = scaler.<span class="fn">fit_transform</span>(df[numeric_cols])<br><br>
+<span class="cm"># Robust: uses median and IQR (outlier-proof)</span><br>
+scaler = RobustScaler()<br>
+df_scaled = scaler.<span class="fn">fit_transform</span>(df[numeric_cols])
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Section 7</div>
+  <h2 class="heading a2">sklearn Pipeline — The Right Way</h2>
+  <p class="sub a3">Chain preprocessing steps together to prevent data leakage</p>
+  <div class="code-block a4">
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline<br>
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> SimpleImputer<br>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler<br><br>
+pipeline = Pipeline(steps=[<br>
+&nbsp;&nbsp;(<span class="str">"imputer"</span>, SimpleImputer(strategy=<span class="str">"median"</span>)),  <span class="cm"># fill missing</span><br>
+&nbsp;&nbsp;(<span class="str">"scaler"</span>,  StandardScaler()),                    <span class="cm"># then scale</span><br>
+])<br><br>
+result = pipeline.<span class="fn">fit_transform</span>(df[cols])<br>
+<span class="cm"># One command → impute + scale. No data leakage!</span>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 8 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Scaling makes all features <span>comparable in magnitude</span> — fair input to the model</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Min-Max</span>: squeezes to 0–1 — use for neural networks</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Standard Scaler</span>: mean=0, std=1 — best general-purpose choice</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Robust Scaler</span>: uses median/IQR — handles outliers better</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Tree models (Random Forest, XGBoost) <span>don't need scaling</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Use <span>sklearn Pipeline</span> to chain imputation + scaling + model cleanly</span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 9 — Exploratory Data Analysis (EDA)</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
