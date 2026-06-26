@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--teal:#06b6d4;--pink:#ec4899;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#ec4899,#818cf8);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(236,72,153,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(236,72,153,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--pink);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.8vw,50px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#ec4899,#818cf8);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(236,72,153,.12);border:1px solid rgba(236,72,153,.4);color:var(--pink);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+/* chart guide */
+.chart-guide{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:900px;width:100%;margin-top:20px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.chart-icon{font-size:26px;margin-bottom:8px;}
+.chart-name{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;}
+.chart-use{font-size:12.5px;color:var(--muted);line-height:1.5;}
+.chart-lib{font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 7px;border-radius:4px;margin-top:8px;display:inline-block;}
+.chart-lib.mpl{background:rgba(236,72,153,.1);color:#ec4899;} .chart-lib.sns{background:rgba(99,102,241,.1);color:#818cf8;}
+/* two-col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+/* anatomy */
+.anatomy-list{display:flex;flex-direction:column;gap:10px;max-width:700px;width:100%;margin-top:20px;}
+.anatomy-item{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 18px;}
+.anatomy-term{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;min-width:100px;color:var(--pink);}
+.anatomy-def{font-size:14px;color:var(--muted);}
+.checklist{display:flex;flex-direction:column;gap:13px;max-width:700px;width:100%;margin-top:18px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14.5px;color:var(--text);line-height:1.5;}.ct span{color:var(--pink);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--pink);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 10</div>
+  <h1 class="hero a2">Data<br>Visualization</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">"A picture is worth a thousand rows" — good charts reveal patterns that tables never could</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Matplotlib vs Seaborn</div>
+  <h2 class="heading a2">Two Libraries, One Goal</h2>
+  <div class="two-col a3">
+    <div class="card" style="border-top:3px solid #ec4899;">
+      <div class="card-title" style="color:#ec4899;">📊 Matplotlib — The Foundation</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.6;">The base plotting library — total control over every element</p>
+      <div class="code-block" style="margin-top:0;font-size:12px;">
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt<br><br>
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="num">8</span>,<span class="num">5</span>))<br>
+ax.<span class="fn">plot</span>(x, y, color=<span class="str">"steelblue"</span>)<br>
+ax.<span class="fn">set_title</span>(<span class="str">"My Chart"</span>)<br>
+plt.<span class="fn">savefig</span>(<span class="str">"chart.png"</span>)
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid #818cf8;">
+      <div class="card-title" style="color:#818cf8;">✨ Seaborn — Built on Top</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.6;">Higher-level library — beautiful statistical charts with less code</p>
+      <div class="code-block" style="margin-top:0;font-size:12px;">
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns<br><br>
+sns.<span class="fn">boxplot</span>(data=df,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;x=<span class="str">"category"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;y=<span class="str">"purchase_amount"</span>)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Chart Types</div>
+  <h2 class="heading a2">Which Chart to Use When?</h2>
+  <div class="chart-guide a3">
+    <div class="chart-card"><div class="chart-icon">📊</div><div class="chart-name">Histogram</div><div class="chart-use">Distribution of one numeric column</div><span class="chart-lib mpl">matplotlib</span></div>
+    <div class="chart-card"><div class="chart-icon">📈</div><div class="chart-name">Bar Chart</div><div class="chart-use">Compare values across categories</div><span class="chart-lib mpl">matplotlib</span></div>
+    <div class="chart-card"><div class="chart-icon">🔵</div><div class="chart-name">Scatter Plot</div><div class="chart-use">Relationship between two numeric columns</div><span class="chart-lib mpl">matplotlib</span></div>
+    <div class="chart-card"><div class="chart-icon">📉</div><div class="chart-name">Line Plot</div><div class="chart-use">Trends over time</div><span class="chart-lib mpl">matplotlib</span></div>
+    <div class="chart-card"><div class="chart-icon">📦</div><div class="chart-name">Box Plot</div><div class="chart-use">Distribution + outliers, compare groups</div><span class="chart-lib sns">seaborn</span></div>
+    <div class="chart-card"><div class="chart-icon">🎻</div><div class="chart-name">Violin Plot</div><div class="chart-use">Full distribution shape, compare groups</div><span class="chart-lib sns">seaborn</span></div>
+    <div class="chart-card"><div class="chart-icon">🌡️</div><div class="chart-name">Heatmap</div><div class="chart-use">Correlation between many columns</div><span class="chart-lib sns">seaborn</span></div>
+    <div class="chart-card"><div class="chart-icon">🌊</div><div class="chart-name">KDE Plot</div><div class="chart-use">Smooth distribution, compare groups</div><span class="chart-lib sns">seaborn</span></div>
+    <div class="chart-card"><div class="chart-icon">🔢</div><div class="chart-name">Pairplot</div><div class="chart-use">All relationships at once</div><span class="chart-lib sns">seaborn</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">Matplotlib Anatomy</h2>
+  <div class="anatomy-list a3">
+    <div class="anatomy-item"><span class="anatomy-term">Figure</span><span class="anatomy-def">The whole canvas — the "paper" everything is drawn on</span></div>
+    <div class="anatomy-item"><span class="anatomy-term">Axes</span><span class="anatomy-def">One individual chart area — you can have multiple Axes per Figure (subplots)</span></div>
+    <div class="anatomy-item"><span class="anatomy-term">Plot</span><span class="anatomy-def">ax.plot(), ax.bar(), ax.scatter() — the actual data drawn on an Axes</span></div>
+    <div class="anatomy-item"><span class="anatomy-term">Labels</span><span class="anatomy-def">ax.set_title(), ax.set_xlabel(), ax.set_ylabel() — always label your charts!</span></div>
+    <div class="anatomy-item"><span class="anatomy-term">Save</span><span class="anatomy-def">plt.savefig('chart.png', dpi=100) — save to file for use outside Python</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Section 5</div>
+  <h2 class="heading a2">Seaborn Statistical Charts</h2>
+  <div class="code-block a3">
+<span class="cm"># Box plot — shows median, IQR, and outliers</span><br>
+sns.<span class="fn">boxplot</span>(data=df, x=<span class="str">"product_category"</span>, y=<span class="str">"purchase_amount"</span>)<br><br>
+<span class="cm"># Violin plot — full distribution shape</span><br>
+sns.<span class="fn">violinplot</span>(data=df, x=<span class="str">"product_category"</span>, y=<span class="str">"purchase_amount"</span>)<br><br>
+<span class="cm"># KDE plot — smooth density curve, compare groups</span><br>
+sns.<span class="fn">kdeplot</span>(data=df, x=<span class="str">"purchase_amount"</span>, hue=<span class="str">"gender"</span>, fill=<span class="kw">True</span>)<br><br>
+<span class="cm"># Heatmap — correlation matrix in colour</span><br>
+sns.<span class="fn">heatmap</span>(df.corr(), annot=<span class="kw">True</span>, cmap=<span class="str">"coolwarm"</span>)
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 10 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Matplotlib</span>: figure → axes → plot — the foundation of all Python plotting</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Seaborn</span>: boxplot, violinplot, kdeplot, heatmap — beautiful stats charts with less code</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Always label: <span>set_title(), set_xlabel(), set_ylabel()</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Save charts: <span>plt.savefig('chart.png', dpi=100)</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Choose the chart by <span>what question you're trying to answer</span></span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 11 — Statistical Analysis &amp; Hypothesis Testing</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
