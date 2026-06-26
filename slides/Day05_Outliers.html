@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 5</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#6366f1,#818cf8);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#f87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.8vw,50px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#f87171,#6366f1);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:var(--red);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+/* boxplot visual */
+.boxplot-visual{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;background:var(--bg3);border-radius:12px;border:1px solid var(--border);max-width:600px;width:100%;margin-top:16px;}
+.bp-line{display:flex;align-items:center;gap:0;width:100%;position:relative;height:40px;}
+.bp-whisker{width:2px;height:24px;background:var(--muted);margin:auto;}
+.bp-box{flex:1;height:40px;background:rgba(99,102,241,.2);border:2px solid var(--accent2);border-radius:2px;display:flex;align-items:center;justify-content:center;}
+.bp-median{width:2px;height:100%;background:#fbbf24;}
+.bp-dot{width:10px;height:10px;background:var(--red);border-radius:50%;position:absolute;}
+.bp-labels{display:flex;justify-content:space-between;width:100%;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+/* treatment cards */
+.treat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:900px;margin-top:20px;}
+.treat-card{background:var(--card);border-radius:10px;padding:20px;border:1px solid var(--border);}
+.treat-num{font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;margin-bottom:8px;}
+.treat-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.treat-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.treat-code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent2);background:rgba(99,102,241,.08);border-radius:6px;padding:8px;line-height:1.7;}
+.checklist{display:flex;flex-direction:column;gap:13px;max-width:700px;width:100%;margin-top:18px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14.5px;color:var(--text);line-height:1.5;}.ct span{color:var(--accent2);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--accent2);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 5</div>
+  <h1 class="hero a2">Outlier Detection<br>&amp; Treatment</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">An outlier is an extreme value that can break ML models — we must detect and handle them</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">What is an Outlier?</h2>
+  <p class="sub a3">A value so extreme it's very different from the rest of the data</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px;width:100%;margin-top:20px;" class="a4">
+    <div class="card" style="border-left:3px solid #f87171;">
+      <div class="card-title" style="color:#f87171;">Real Example</div>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7;">If most customers earn £30,000–£80,000, someone earning <strong style="color:#fff;">£5,000,000</strong> is an outlier.<br><br>Could be a data entry error OR a genuinely unusual case.</p>
+    </div>
+    <div class="card" style="border-left:3px solid #f87171;">
+      <div class="card-title" style="color:#f87171;">Why They're Dangerous</div>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7;">Outliers <strong style="color:#fff;">pull predictions</strong> in the wrong direction.<br><br>A single wrong value of £50,000 can destroy a model trained on £200–£800 values.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Section 3</div>
+  <h2 class="heading a2">Z-Score Method</h2>
+  <p class="sub a3">Measures how many standard deviations a value is from the mean — anything beyond ±3 is an outlier</p>
+  <div class="code-block a4">
+<span class="cm"># Formula: z = (value - mean) / std_deviation</span><br>
+<span class="cm"># |z| > 3 → outlier (3 standard deviations away)</span><br><br>
+mean = df[<span class="str">"purchase_amount"</span>].<span class="fn">mean</span>()<br>
+std  = df[<span class="str">"purchase_amount"</span>].<span class="fn">std</span>()<br><br>
+df[<span class="str">"z_score"</span>] = (df[<span class="str">"purchase_amount"</span>] - mean) / std<br><br>
+<span class="cm"># Flag outliers where |z| > 3</span><br>
+outliers = df[df[<span class="str">"z_score"</span>].<span class="fn">abs</span>() &gt; <span class="num">3</span>]<br>
+<span class="fn">print</span>(f<span class="str">"Outliers found: {len(outliers)}"</span>)
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Section 4</div>
+  <h2 class="heading a2">IQR Method — More Robust</h2>
+  <div class="code-block a3">
+<span class="cm"># IQR = Interquartile Range = Q3 - Q1</span><br>
+<span class="cm"># Q1 = 25th percentile, Q3 = 75th percentile</span><br><br>
+Q1  = df[<span class="str">"purchase_amount"</span>].<span class="fn">quantile</span>(<span class="num">0.25</span>)<br>
+Q3  = df[<span class="str">"purchase_amount"</span>].<span class="fn">quantile</span>(<span class="num">0.75</span>)<br>
+IQR = Q3 - Q1<br><br>
+<span class="cm"># Anything outside the fences = outlier</span><br>
+lower_fence = Q1 - <span class="num">1.5</span> * IQR<br>
+upper_fence = Q3 + <span class="num">1.5</span> * IQR<br><br>
+outlier_mask = (df[<span class="str">"purchase_amount"</span>] &lt; lower_fence) | \<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(df[<span class="str">"purchase_amount"</span>] &gt; upper_fence)
+  </div>
+  <p class="sub a4" style="margin-top:12px;">IQR is more robust than Z-score because it uses percentiles, not the mean</p>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Section 5</div>
+  <h2 class="heading a2">Three Ways to Treat Outliers</h2>
+  <div class="treat-grid a3">
+    <div class="treat-card">
+      <div class="treat-num" style="color:#f87171;">1</div>
+      <div class="treat-title">Remove the Row</div>
+      <div class="treat-desc">Only if you're certain it's a data entry error. Warning: you lose data!</div>
+      <div class="treat-code">df[~outlier_mask]<br><span style="color:#475569;"># keep NON-outliers</span></div>
+    </div>
+    <div class="treat-card">
+      <div class="treat-num" style="color:#fbbf24;">2</div>
+      <div class="treat-title">Cap / Winsorize</div>
+      <div class="treat-desc">Clip extreme values to the fence. Keeps the row, limits the damage. Most common!</div>
+      <div class="treat-code">df["col"].clip(<br>&nbsp;&nbsp;lower=lower_fence,<br>&nbsp;&nbsp;upper=upper_fence)</div>
+    </div>
+    <div class="treat-card">
+      <div class="treat-num" style="color:#34d399;">3</div>
+      <div class="treat-title">Log Transform</div>
+      <div class="treat-desc">Compress the scale. Useful when data is heavily right-skewed.</div>
+      <div class="treat-code">import numpy as np<br>np.log1p(df["col"])<br><span style="color:#475569;"># log(1 + x)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 5 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Outliers are extreme values that can <span>distort ML model predictions</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Detect visually with <span>boxplots</span> — dots beyond the whiskers are outliers</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Z-Score method</span>: |z| &gt; 3 = outlier (3 standard deviations from mean)</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>IQR method</span>: below Q1−1.5×IQR or above Q3+1.5×IQR = outlier</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Treatment: <span>Remove</span> (if error), <span>Cap/Winsorize</span> (most common), or <span>Log transform</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Domain knowledge is essential — <span>not every extreme value is wrong!</span></span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 6 — Feature Engineering Part 1</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
