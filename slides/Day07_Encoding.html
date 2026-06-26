@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#fbbf24,#f87171);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(251,191,36,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.8vw,50px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#fbbf24,#f87171);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:var(--yellow);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+/* encoding table */
+.enc-table{border-collapse:collapse;width:100%;max-width:860px;margin-top:20px;}
+.enc-table th{background:rgba(251,191,36,.12);color:var(--yellow);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:12px 16px;text-align:left;}
+.enc-table td{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--border);}
+.enc-table tr:last-child td{border-bottom:none;}
+/* ohe visual */
+.ohe-visual{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;max-width:760px;width:100%;margin-top:20px;}
+.ohe-before,.ohe-after{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2;}
+.ohe-arrow{font-size:28px;color:var(--yellow);text-align:center;}
+.checklist{display:flex;flex-direction:column;gap:13px;max-width:700px;width:100%;margin-top:18px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14.5px;color:var(--text);line-height:1.5;}.ct span{color:var(--yellow);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--yellow);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 7</div>
+  <h1 class="hero a2">Encoding<br>Categorical Variables</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">ML algorithms only understand numbers — text columns like "Male/Female" or "London/Leeds" must be converted first</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">Nominal vs Ordinal Data</h2>
+  <div class="two-col a3">
+    <div class="card" style="border-top:3px solid #818cf8;">
+      <div class="card-title" style="color:#818cf8;">🏷️ Nominal — No Natural Order</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.6;">Categories are just different labels — no ranking between them</p>
+      <p style="font-size:14px;color:var(--text);line-height:1.8;">Examples:<br>
+      city: London, Leeds, Bristol<br>
+      gender: Male, Female<br>
+      product: Electronics, Food</p>
+      <p style="font-size:13px;color:#818cf8;margin-top:12px;font-weight:600;">→ Use One-Hot Encoding</p>
+    </div>
+    <div class="card" style="border-top:3px solid #fbbf24;">
+      <div class="card-title" style="color:#fbbf24;">📈 Ordinal — Has Natural Order</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.6;">Categories have a meaningful ranking or hierarchy</p>
+      <p style="font-size:14px;color:var(--text);line-height:1.8;">Examples:<br>
+      education: High School &lt; Bachelor<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt; Master &lt; PhD<br>
+      rating: Low &lt; Medium &lt; High</p>
+      <p style="font-size:13px;color:#fbbf24;margin-top:12px;font-weight:600;">→ Use Ordinal Encoding</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Sections 2 &amp; 3</div>
+  <h2 class="heading a2">Label Encoding &amp; Ordinal Encoding</h2>
+  <div class="code-block a3">
+<span class="cm"># LABEL ENCODING — assigns integers (0, 1, 2...)</span><br>
+<span class="cm"># Use for ordinal data or tree-based models only!</span><br>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> LabelEncoder<br>
+le = LabelEncoder()<br>
+df[<span class="str">"gender_label"</span>] = le.<span class="fn">fit_transform</span>(df[<span class="str">"gender"</span>])<br><br>
+<span class="cm"># ORDINAL ENCODING — YOU specify the order</span><br>
+<span class="cm"># Best for education, ratings, etc.</span><br>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> OrdinalEncoder<br>
+edu_order = [[<span class="str">"High School"</span>, <span class="str">"Bachelor"</span>, <span class="str">"Master"</span>, <span class="str">"PhD"</span>]]<br>
+oe = OrdinalEncoder(categories=edu_order)<br>
+df[<span class="str">"education_ord"</span>] = oe.<span class="fn">fit_transform</span>(df[[<span class="str">"education"</span>]])<br>
+<span class="cm"># Result: High School=0, Bachelor=1, Master=2, PhD=3</span>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Section 4</div>
+  <h2 class="heading a2">One-Hot Encoding</h2>
+  <p class="sub a3">Creates a new binary column for each category — avoids false ordering</p>
+  <div class="code-block a4">
+<span class="cm"># pd.get_dummies() is the easiest way</span><br>
+city_dummies = pd.<span class="fn">get_dummies</span>(df[<span class="str">"city"</span>], prefix=<span class="str">"city"</span>)<br>
+<span class="cm"># Result: city_London, city_Leeds, city_Bristol... (each 0 or 1)</span><br><br>
+<span class="cm"># drop_first=True avoids the Dummy Variable Trap</span><br>
+gender_ohe = pd.<span class="fn">get_dummies</span>(df[<span class="str">"gender"</span>], prefix=<span class="str">"gender"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;drop_first=<span class="kw">True</span>)<br><br>
+<span class="cm"># Join new columns to the DataFrame</span><br>
+df = pd.<span class="fn">concat</span>([df, city_dummies, gender_ohe], axis=<span class="num">1</span>)
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Section 5</div>
+  <h2 class="heading a2">The Dummy Variable Trap</h2>
+  <p class="sub a3">When you one-hot encode N categories, you only NEED N-1 columns — the last is always implied</p>
+  <div class="code-block a4" style="max-width:760px;">
+<span class="cm"># Example: gender has Male, Female, Other</span><br>
+<span class="cm"># WITH trap: 3 columns</span><br>
+<span class="cm"># gender_Male | gender_Female | gender_Other</span><br>
+<span class="cm"># But: if Male=0 and Female=0 → must be Other! Redundant.</span><br><br>
+<span class="cm"># WITHOUT trap: drop_first=True removes one column</span><br>
+pd.<span class="fn">get_dummies</span>(df[<span class="str">"gender"</span>], drop_first=<span class="kw">True</span>)<br>
+<span class="cm"># → gender_Female | gender_Other (Male is implied when both = 0)</span><br><br>
+<span class="cm"># ⚠ Always use drop_first=True for linear models!</span>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 7 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct">ML needs numbers — <span>text columns must be encoded first</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Nominal</span> (no order) → One-Hot Encoding with <span>pd.get_dummies()</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Ordinal</span> (has order) → Ordinal Encoding — specify the order yourself</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Label Encoding</span>: assigns integers — only safe for ordinal or tree-based models</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Dummy Variable Trap</span>: use <span>drop_first=True</span> to avoid redundant columns</span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 8 — Feature Scaling</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
