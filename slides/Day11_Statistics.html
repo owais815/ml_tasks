@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--orange:#f97316;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#f97316,#818cf8);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(249,115,22,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--orange);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,5.5vw,72px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,3.5vw,46px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#f97316,#818cf8);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.4);color:var(--orange);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+/* hypothesis flow */
+.hyp-flow{display:flex;flex-direction:column;gap:12px;max-width:720px;width:100%;margin-top:20px;}
+.hyp-step{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 20px;}
+.hyp-num{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--orange);min-width:32px;}
+.hyp-text{font-size:14.5px;color:var(--text);}
+.hyp-text span{color:var(--orange);font-weight:600;}
+/* test cards */
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:900px;width:100%;margin-top:20px;}
+.test-card{background:var(--card);border-radius:10px;padding:20px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.test-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.test-card.ttest::before{background:#818cf8;}.test-card.chi::before{background:#34d399;}.test-card.anova::before{background:#f97316;}
+.test-name{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+.test-q{font-size:13px;color:var(--muted);margin-bottom:10px;font-style:italic;}
+.test-code{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent2);background:rgba(99,102,241,.08);border-radius:6px;padding:8px;line-height:1.7;}
+/* pvalue explainer */
+.pvalue-box{max-width:760px;width:100%;margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.pv-card{background:var(--card);border-radius:12px;padding:24px;text-align:center;}
+.pv-value{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-bottom:8px;}
+.pv-label{font-size:14px;font-weight:700;margin-bottom:8px;}
+.pv-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+.checklist{display:flex;flex-direction:column;gap:12px;max-width:700px;width:100%;margin-top:16px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14px;color:var(--text);line-height:1.5;}.ct span{color:var(--orange);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--orange);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 11</div>
+  <h1 class="hero a2">Statistical Analysis<br>&amp; Hypothesis Testing</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">"Is the difference I see in my data REAL, or just random chance?" — Statistics gives us a rigorous answer</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">Descriptive Statistics</h2>
+  <div class="code-block a3">
+<span class="cm"># Summarise your data numerically</span><br>
+col = df[<span class="str">"purchase_amount"</span>]<br><br>
+col.<span class="fn">mean</span>()      <span class="cm"># average — add all values, divide by count</span><br>
+col.<span class="fn">median</span>()    <span class="cm"># middle value when sorted</span><br>
+col.<span class="fn">mode</span>()[<span class="num">0</span>]   <span class="cm"># most frequent value</span><br>
+col.<span class="fn">std</span>()       <span class="cm"># standard deviation — how spread out the data is</span><br>
+col.<span class="fn">var</span>()       <span class="cm"># variance = std²</span><br>
+col.<span class="fn">skew</span>()      <span class="cm"># skewness: >0.5 = right-skewed, <-0.5 = left-skewed</span><br><br>
+<span class="cm"># All in one command:</span><br>
+df.<span class="fn">describe</span>()
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Section 3</div>
+  <h2 class="heading a2">Hypothesis Testing Framework</h2>
+  <div class="hyp-flow a3">
+    <div class="hyp-step"><span class="hyp-num">1</span><span class="hyp-text"><span>H0 — Null Hypothesis:</span> "There is NO difference or effect" (the boring default)</span></div>
+    <div class="hyp-step"><span class="hyp-num">2</span><span class="hyp-text"><span>H1 — Alternative Hypothesis:</span> "There IS a difference or effect" (what we want to prove)</span></div>
+    <div class="hyp-step"><span class="hyp-num">3</span><span class="hyp-text">Set <span>significance level α = 0.05</span> (we accept 5% chance of being wrong)</span></div>
+    <div class="hyp-step"><span class="hyp-num">4</span><span class="hyp-text">Run the statistical test → get a <span>p-value</span></span></div>
+    <div class="hyp-step"><span class="hyp-num">5</span><span class="hyp-text"><span>p &lt; 0.05</span> → Reject H0 (significant!) &nbsp;&nbsp; <span>p ≥ 0.05</span> → Fail to reject H0</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Understanding p-values</div>
+  <h2 class="heading a2">What Does the p-value Mean?</h2>
+  <div class="pvalue-box a3">
+    <div class="pv-card" style="border:2px solid #34d399;">
+      <div class="pv-value" style="color:#34d399;">p = 0.003</div>
+      <div class="pv-label" style="color:#34d399;">✓ REJECT H0</div>
+      <div class="pv-desc">Only 0.3% chance this result happened by random luck — the difference is <strong style="color:#fff;">real and significant</strong></div>
+    </div>
+    <div class="pv-card" style="border:2px solid #f87171;">
+      <div class="pv-value" style="color:#f87171;">p = 0.42</div>
+      <div class="pv-label" style="color:#f87171;">✗ FAIL TO REJECT H0</div>
+      <div class="pv-desc">42% chance this result happened by random luck — <strong style="color:#fff;">not enough evidence</strong> to claim a real difference</div>
+    </div>
+  </div>
+  <p class="sub a4" style="margin-top:16px;">A small p-value = very unlikely to happen by chance = something real is happening</p>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Sections 4, 5 &amp; 6</div>
+  <h2 class="heading a2">Three Statistical Tests</h2>
+  <div class="test-grid a3">
+    <div class="test-card ttest">
+      <div class="test-name" style="color:#818cf8;">T-Test</div>
+      <div class="test-q">Do two groups have different means?</div>
+      <div class="test-code">stats.ttest_ind(<br>&nbsp;&nbsp;male_spend,<br>&nbsp;&nbsp;female_spend<br>)</div>
+    </div>
+    <div class="test-card chi">
+      <div class="test-name" style="color:#34d399;">Chi-Square</div>
+      <div class="test-q">Are two categorical variables related?</div>
+      <div class="test-code">stats.chi2_contingency(<br>&nbsp;&nbsp;pd.crosstab(<br>&nbsp;&nbsp;&nbsp;&nbsp;df["gender"],<br>&nbsp;&nbsp;&nbsp;&nbsp;df["category"]<br>&nbsp;&nbsp;)<br>)</div>
+    </div>
+    <div class="test-card anova">
+      <div class="test-name" style="color:#f97316;">ANOVA</div>
+      <div class="test-q">Do 3+ groups have different means?</div>
+      <div class="test-code">stats.f_oneway(<br>&nbsp;&nbsp;group1,<br>&nbsp;&nbsp;group2,<br>&nbsp;&nbsp;group3<br>)</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 11 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Descriptive stats: <span>mean, median, mode, std, skewness</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Hypothesis test: <span>H0</span> (null) vs <span>H1</span> (alternative) — we try to reject H0</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>p-value &lt; 0.05</span> → reject H0 → result is statistically significant</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>T-test</span>: compare means of two groups (e.g., male vs female spend)</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Chi-square</span>: test independence of two categorical variables</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>ANOVA</span>: compare means across three or more groups</span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 12 — Full End-to-End Pipeline (Capstone!)</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
