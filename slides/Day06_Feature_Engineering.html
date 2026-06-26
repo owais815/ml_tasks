@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 6</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#34d399,#6366f1);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(52,211,153,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(52,211,153,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--green);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.8vw,50px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#34d399,#6366f1);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:var(--green);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:900px;width:100%;margin-top:20px;}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden;}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.feat-card.date::before{background:#818cf8;} .feat-card.ratio::before{background:#34d399;} .feat-card.domain::before{background:#fbbf24;} .feat-card.text::before{background:#f87171;}
+.feat-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;margin-bottom:8px;}
+.feat-ex{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent2);background:rgba(99,102,241,.08);border-radius:6px;padding:8px;line-height:1.7;}
+.checklist{display:flex;flex-direction:column;gap:13px;max-width:700px;width:100%;margin-top:18px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14.5px;color:var(--text);line-height:1.5;}.ct span{color:var(--green);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--green);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 6</div>
+  <h1 class="hero a2">Feature<br>Engineering</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">Creating new, more useful columns from existing ones — better features = smarter models</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">Why Feature Engineering Matters</h2>
+  <div class="two-col a3" style="margin-top:20px;">
+    <div class="card" style="border-left:3px solid #f87171;">
+      <div class="card-title" style="color:#f87171;">❌ Raw Data is Often Useless</div>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7;">A date like <strong style="color:#fff;">"2024-01-15"</strong> is just text — useless for math.<br><br>An income of £50,000 means nothing without knowing what the person spent.</p>
+    </div>
+    <div class="card" style="border-left:3px solid #34d399;">
+      <div class="card-title" style="color:#34d399;">✅ Engineered Features Are Powerful</div>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7;"><strong style="color:#fff;">month=1, is_weekend=0, is_january=True</strong> — the model now understands time.<br><br><strong style="color:#fff;">spend_to_income_ratio</strong> captures buying behaviour more meaningfully.</p>
+    </div>
+  </div>
+  <p class="sub a4" style="margin-top:20px;">This is often the <strong style="color:#34d399;">most valuable skill</strong> in ML — better features beat better algorithms</p>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Section 2</div>
+  <h2 class="heading a2">Date &amp; Time Features</h2>
+  <div class="code-block a3">
+<span class="cm"># Convert text date to datetime object</span><br>
+df[<span class="str">"purchase_date"</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">"purchase_date"</span>])<br><br>
+<span class="cm"># Now extract useful features!</span><br>
+df[<span class="str">"purchase_year"</span>]        = df[<span class="str">"purchase_date"</span>].dt.year<br>
+df[<span class="str">"purchase_month"</span>]       = df[<span class="str">"purchase_date"</span>].dt.month<br>
+df[<span class="str">"purchase_day_of_week"</span>] = df[<span class="str">"purchase_date"</span>].dt.dayofweek<br>
+df[<span class="str">"purchase_quarter"</span>]     = df[<span class="str">"purchase_date"</span>].dt.quarter<br><br>
+<span class="cm"># Is the purchase on a weekend? (True → 1, False → 0)</span><br>
+df[<span class="str">"is_weekend"</span>] = df[<span class="str">"purchase_day_of_week"</span>].<span class="fn">isin</span>([<span class="num">5</span>, <span class="num">6</span>]).<span class="fn">astype</span>(<span class="kw">int</span>)
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Sections 3 &amp; 4</div>
+  <h2 class="heading a2">Four Types of Engineered Features</h2>
+  <div class="feat-grid a3">
+    <div class="feat-card date">
+      <div class="feat-title" style="color:#818cf8;">📅 Date Features</div>
+      <div class="feat-ex">month, day_of_week,<br>is_weekend, quarter</div>
+    </div>
+    <div class="feat-card ratio">
+      <div class="feat-title" style="color:#34d399;">➗ Ratio Features</div>
+      <div class="feat-ex">spend_to_income_ratio<br>= final_price / income</div>
+    </div>
+    <div class="feat-card domain">
+      <div class="feat-title" style="color:#fbbf24;">🏆 Domain Features</div>
+      <div class="feat-ex">is_high_value = (amount > 75th percentile)<br>is_loyal = (purchases > 10)</div>
+    </div>
+    <div class="feat-card text">
+      <div class="feat-title" style="color:#f87171;">✂️ Binning</div>
+      <div class="feat-ex">pd.cut(income,<br>&nbsp;&nbsp;bins=[0,20k,35k,55k,75k,inf],<br>&nbsp;&nbsp;labels=["Low","Medium","High"...])</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Section 6</div>
+  <h2 class="heading a2">Validate with Correlation</h2>
+  <p class="sub a3">Check which engineered features are actually related to what you're trying to predict</p>
+  <div class="code-block a4">
+<span class="cm"># Correlation = how closely two columns move together</span><br>
+<span class="cm"># +1 = perfectly positive, -1 = perfectly negative, 0 = no relation</span><br><br>
+corr = df[numeric_cols].<span class="fn">corr</span>()[<span class="str">"purchase_amount"</span>]<br><br>
+<span class="cm"># Sort by absolute correlation — highest first</span><br>
+print(corr.<span class="fn">sort_values</span>(ascending=<span class="kw">False</span>).<span class="fn">round</span>(<span class="num">4</span>))<br><br>
+<span class="cm"># Features with high |correlation| → most useful for ML!</span>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 6 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Feature engineering <span>creates new informative columns</span> from existing data</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Date features</span>: year, month, day_of_week, is_weekend, quarter</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Ratio features</span>: combine two columns into a meaningful relationship</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Domain features</span>: encode business knowledge as binary flags (0 or 1)</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>pd.cut()</span> creates categorical bins from continuous numbers</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Validate new features using <span>correlation</span> with the target column</span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 7 — Encoding Categorical Variables</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
