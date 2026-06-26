@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Fundamentals — Day 4</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--border:rgba(255,255,255,0.08);--accent:#6366f1;--accent2:#818cf8;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--text:#f1f5f9;--muted:#94a3b8;--card:rgba(255,255,255,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#6366f1,#818cf8);transition:width .4s;z-index:1000;}
+.slide-deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;visibility:hidden;transition:opacity .45s;background:var(--bg);overflow:hidden;}
+.slide::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+.slide.active{opacity:1;visibility:visible;}
+.label{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);margin-bottom:16px;}
+h1.hero{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:700;line-height:1.05;background:linear-gradient(135deg,#fff 30%,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+h2.heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.8vw,50px);font-weight:700;background:linear-gradient(135deg,#fff 40%,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:12px;}
+p.sub{font-size:clamp(14px,1.8vw,19px);color:var(--muted);text-align:center;max-width:700px;line-height:1.6;}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#6366f1,#818cf8);border-radius:2px;margin:16px auto;}
+.pill{display:inline-block;padding:6px 18px;border-radius:100px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.4);color:var(--accent2);font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:24px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;margin-top:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+.code-block{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:#e2e8f0;text-align:left;width:100%;max-width:900px;margin-top:12px;}
+.kw{color:#818cf8;}.str{color:#34d399;}.cm{color:#475569;}.fn{color:#f87171;}.num{color:#fbbf24;}
+.strategy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;width:100%;max-width:900px;margin-top:20px;}
+.strat-card{background:var(--card);border-radius:12px;padding:22px;position:relative;overflow:hidden;}
+.strat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.strat-card.drop::before{background:#f87171;} .strat-card.mean::before{background:#6366f1;} .strat-card.median::before{background:#34d399;} .strat-card.mode::before{background:#fbbf24;}
+.strat-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+.strat-when{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.strat-code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent2);background:rgba(99,102,241,.08);border-radius:6px;padding:8px 10px;line-height:1.7;}
+.checklist{display:flex;flex-direction:column;gap:13px;max-width:700px;width:100%;margin-top:18px;text-align:left;}
+.check-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 18px;}
+.ck{font-size:18px;color:var(--green);flex-shrink:0;}.ct{font-size:14.5px;color:var(--text);line-height:1.5;}.ct span{color:var(--accent2);font-weight:600;}
+.next-banner{display:flex;align-items:center;gap:14px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.3);border-radius:10px;padding:13px 22px;max-width:700px;width:100%;margin-top:8px;}
+.nb-text{font-size:15px;color:var(--accent2);font-weight:600;}
+.nav-controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:1000;background:rgba(11,15,26,.8);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s;}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
+.slide-counter{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:fadeUp .5s ease-out .1s both;}.slide.active .a2{animation:fadeUp .5s ease-out .2s both;}.slide.active .a3{animation:fadeUp .5s ease-out .3s both;}.slide.active .a4{animation:fadeUp .5s ease-out .4s both;}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div class="pill a1">ML Fundamentals · Day 4</div>
+  <h1 class="hero a2">Handling<br>Missing Values</h1>
+  <div class="divider a3"></div>
+  <p class="sub a4">NaN = Not a Number — most ML models cannot handle them, so we must fix them first</p>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="label a1">Section 1</div>
+  <h2 class="heading a2">Why Does Data Go Missing?</h2>
+  <div class="three-col a3">
+    <div class="card" style="border-top:3px solid #34d399;">
+      <div class="card-title" style="color:#34d399;">MCAR</div>
+      <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;">Missing Completely At Random</p>
+      <p style="font-size:13px;color:var(--muted);">No pattern — someone accidentally skipped a question in a survey</p>
+      <p style="font-size:12px;color:var(--green);margin-top:10px;">→ Safest to impute</p>
+    </div>
+    <div class="card" style="border-top:3px solid #fbbf24;">
+      <div class="card-title" style="color:#fbbf24;">MAR</div>
+      <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;">Missing At Random</p>
+      <p style="font-size:13px;color:var(--muted);">Pattern related to another column — older customers less likely to share income</p>
+      <p style="font-size:12px;color:var(--yellow);margin-top:10px;">→ Impute carefully</p>
+    </div>
+    <div class="card" style="border-top:3px solid #f87171;">
+      <div class="card-title" style="color:#f87171;">MNAR</div>
+      <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;">Missing Not At Random</p>
+      <p style="font-size:13px;color:var(--muted);">The missing value caused it to be missing — very rich people won't share income</p>
+      <p style="font-size:12px;color:var(--red);margin-top:10px;">→ Hardest case</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="label a1">Section 2</div>
+  <h2 class="heading a2">Detecting Missing Values</h2>
+  <div class="code-block a3">
+<span class="cm"># Count missing values per column</span><br>
+df.<span class="fn">isnull</span>().<span class="fn">sum</span>()<br><br>
+<span class="cm"># Show only columns WITH missing values</span><br>
+missing = df.<span class="fn">isnull</span>().<span class="fn">sum</span>()<br>
+<span class="fn">print</span>(missing[missing &gt; <span class="num">0</span>])<br><br>
+<span class="cm"># Missing as a percentage</span><br>
+missing_pct = (df.<span class="fn">isnull</span>().<span class="fn">sum</span>() / <span class="fn">len</span>(df)) * <span class="num">100</span><br>
+<span class="fn">print</span>(missing_pct[missing_pct &gt; <span class="num">0</span>].<span class="fn">round</span>(<span class="num">2</span>))<br><br>
+<span class="cm"># Total missing cells in the whole dataset</span><br>
+total_missing = df.<span class="fn">isnull</span>().<span class="fn">sum</span>().<span class="fn">sum</span>()
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="label a1">Sections 3–6</div>
+  <h2 class="heading a2">Four Strategies to Fix Missing Values</h2>
+  <div class="strategy-grid a3">
+    <div class="strat-card drop">
+      <div class="strat-title">1. Drop Rows/Columns</div>
+      <div class="strat-when">Use when: very few rows are missing (&lt;2%)</div>
+      <div class="strat-code">df.dropna()<br>df.dropna(subset=["income"])</div>
+    </div>
+    <div class="strat-card mean">
+      <div class="strat-title">2. Mean Imputation</div>
+      <div class="strat-when">Use when: normally distributed data (no outliers)</div>
+      <div class="strat-code">df["income"].fillna(df["income"].mean())</div>
+    </div>
+    <div class="strat-card median">
+      <div class="strat-title">3. Median Imputation</div>
+      <div class="strat-when">Use when: data has outliers (more robust)</div>
+      <div class="strat-code">df["income"].fillna(df["income"].median())</div>
+    </div>
+    <div class="strat-card mode">
+      <div class="strat-title">4. Mode Imputation</div>
+      <div class="strat-when">Use when: categorical (text) columns</div>
+      <div class="strat-code">df["education"].fillna(df["education"].mode()[0])</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="label a1">Section 5</div>
+  <h2 class="heading a2">Forward Fill &amp; Back Fill</h2>
+  <p class="sub a3">Best for time series data — where values change gradually over time</p>
+  <div class="code-block a4">
+<span class="cm"># Forward fill → use the PREVIOUS row's value</span><br>
+df[<span class="str">"income"</span>].<span class="fn">ffill</span>()<br><br>
+<span class="cm"># Back fill → use the NEXT row's value</span><br>
+df[<span class="str">"income"</span>].<span class="fn">bfill</span>()<br><br>
+<span class="cm"># ─────────────────────────────</span><br>
+<span class="cm"># QUICK DECISION GUIDE:</span><br>
+<span class="cm"># Numeric + no outliers  → Mean fill</span><br>
+<span class="cm"># Numeric + outliers     → Median fill  ← most common choice</span><br>
+<span class="cm"># Categorical (text)     → Mode fill</span><br>
+<span class="cm"># Time series data       → Forward / Back fill</span>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="label a1">Day 4 — Wrap Up</div>
+  <h2 class="heading a2">Key Takeaways</h2>
+  <div class="checklist a3">
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>NaN</span> = missing value — most ML models cannot handle them at all</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct">Detect with: <span>df.isnull().sum()</span></span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Drop</span> rows only if very few are missing — otherwise you lose too much data</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Mean fill</span> for normal data &nbsp;|&nbsp; <span>Median fill</span> when outliers exist (safer)</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Mode fill</span> for text/categorical columns</span></div>
+    <div class="check-item"><span class="ck">✓</span><span class="ct"><span>Forward/back fill</span> for time series data</span></div>
+  </div>
+  <div class="next-banner a4"><span style="font-size:22px;">▶</span><span class="nb-text">Next Up: Day 5 — Outlier Detection &amp; Treatment</span></div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">6</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+<script>
+let current=1;const slides=document.querySelectorAll('.slide');const total=slides.length;document.getElementById('total').textContent=total;
+function showSlide(n){if(n<1)n=1;if(n>total)n=total;current=n;slides.forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('current').textContent=n;document.getElementById('progressBar').style.width=(n/total*100)+'%';}
+function nextSlide(){showSlide(current+1);}function prevSlide(){showSlide(current-1);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}});
+showSlide(1);
+</script>
+</body>
+</html>
