@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Fundamentals — Day 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #0b0f1a;
+            --bg2:       #111827;
+            --bg3:       #1a2235;
+            --border:    rgba(255,255,255,0.08);
+            --accent:    #6366f1;
+            --accent2:   #818cf8;
+            --green:     #34d399;
+            --yellow:    #fbbf24;
+            --red:       #f87171;
+            --text:      #f1f5f9;
+            --muted:     #94a3b8;
+            --card-bg:   rgba(255,255,255,0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ── Progress bar ── */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #818cf8);
+            transition: width 0.4s ease;
+            z-index: 1000;
+        }
+
+        /* ── Slide deck ── */
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ── Individual slide ── */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s ease;
+            background: var(--bg);
+            overflow: hidden;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+
+        /* slide-level subtle grid bg */
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ── Typography ── */
+        .label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent2);
+            margin-bottom: 16px;
+        }
+
+        h1.hero {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(48px, 7vw, 88px);
+            font-weight: 700;
+            line-height: 1.05;
+            background: linear-gradient(135deg, #fff 30%, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        h2.slide-heading {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(28px, 4vw, 52px);
+            font-weight: 700;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #fff 40%, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        p.subtitle {
+            font-size: clamp(16px, 2vw, 22px);
+            color: var(--muted);
+            text-align: center;
+            max-width: 680px;
+            line-height: 1.6;
+        }
+
+        /* ── Accent pill ── */
+        .pill {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 100px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.4);
+            color: var(--accent2);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+
+        /* ── Divider ── */
+        .divider {
+            width: 60px; height: 3px;
+            background: linear-gradient(90deg, #6366f1, #818cf8);
+            border-radius: 2px;
+            margin: 20px auto;
+        }
+
+        /* ── SLIDE 1: Title ── */
+        .title-glow {
+            position: absolute;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ── SLIDE 2: Roadmap grid ── */
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 20px;
+        }
+
+        .roadmap-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: border-color 0.2s;
+        }
+        .roadmap-item:hover { border-color: rgba(99,102,241,0.4); }
+
+        .day-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--accent2);
+            background: rgba(99,102,241,0.12);
+            border-radius: 5px;
+            padding: 3px 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .roadmap-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        .roadmap-item.coming {
+            border-color: rgba(251,191,36,0.2);
+            background: rgba(251,191,36,0.04);
+        }
+        .roadmap-item.coming .day-num {
+            color: var(--yellow);
+            background: rgba(251,191,36,0.12);
+        }
+        .roadmap-item.coming .roadmap-text { color: var(--yellow); }
+
+        /* ── SLIDE 3: What is ML ── */
+        .ml-definition {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(22px, 3vw, 38px);
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            max-width: 750px;
+            line-height: 1.4;
+            margin-bottom: 40px;
+        }
+        .ml-definition span { color: var(--accent2); }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .example-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .example-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .example-text strong {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .example-text span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ── SLIDE 4: Three types ── */
+        .types-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 24px;
+        }
+
+        .type-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .type-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .type-card.supervised::before  { background: linear-gradient(90deg, #6366f1, #818cf8); }
+        .type-card.unsupervised::before { background: linear-gradient(90deg, #34d399, #059669); }
+        .type-card.reinforcement::before { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+        .type-icon { font-size: 40px; margin-bottom: 16px; display: block; }
+        .type-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .type-desc {
+            font-size: 13.5px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+        .type-examples {
+            font-size: 12px;
+            color: var(--accent2);
+            background: rgba(99,102,241,0.08);
+            border-radius: 8px;
+            padding: 10px 12px;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .type-card.unsupervised .type-examples {
+            color: var(--green);
+            background: rgba(52,211,153,0.08);
+        }
+        .type-card.reinforcement .type-examples {
+            color: var(--red);
+            background: rgba(248,113,113,0.08);
+        }
+
+        /* ── SLIDE 5: ML Lifecycle ── */
+        .lifecycle-flow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0;
+            max-width: 1000px;
+            width: 100%;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .lifecycle-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .step-circle {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid rgba(99,102,241,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent2);
+            position: relative;
+        }
+
+        .step-label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--muted);
+            white-space: nowrap;
+            max-width: 80px;
+            line-height: 1.3;
+        }
+
+        .step-arrow {
+            font-size: 18px;
+            color: rgba(99,102,241,0.4);
+            margin: 0 4px;
+            padding-bottom: 28px;
+            flex-shrink: 0;
+        }
+
+        /* ── SLIDE 6: Python Basics ── */
+        .basics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+        }
+
+        .basics-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: left;
+        }
+
+        .basics-card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent2);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-block {
+            background: var(--bg3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #e2e8f0;
+        }
+
+        .code-block .kw  { color: #818cf8; }
+        .code-block .str { color: #34d399; }
+        .code-block .num { color: #fbbf24; }
+        .code-block .fn  { color: #f87171; }
+        .code-block .cm  { color: #475569; }
+
+        /* ── SLIDE 7: Libraries ── */
+        .libs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 760px;
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .lib-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 24px;
+        }
+
+        .lib-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--accent2);
+            min-width: 110px;
+        }
+
+        .lib-arrow {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .lib-desc {
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .lib-icon {
+            font-size: 22px;
+            margin-left: auto;
+        }
+
+        /* ── SLIDE 8: Summary ── */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 700px;
+            width: 100%;
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+
+        .check-mark {
+            font-size: 20px;
+            color: var(--green);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .check-text {
+            font-size: 16px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .check-text span { color: var(--accent2); font-weight: 600; }
+
+        .next-banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 10px;
+            padding: 16px 24px;
+            max-width: 700px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .next-banner-icon { font-size: 24px; }
+        .next-banner-text {
+            font-size: 15px;
+            color: var(--accent2);
+            font-weight: 600;
+        }
+
+        /* ── Navigation ── */
+        .nav-controls {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            z-index: 1000;
+            background: rgba(11,15,26,0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 8px 20px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s, background 0.2s;
+        }
+        .nav-btn:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .slide-counter {
+            color: var(--muted);
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.15; }
+            50%       { opacity: 0.3;  }
+        }
+
+        .slide.active .animate-1 { animation: fadeUp 0.5s ease-out 0.1s both; }
+        .slide.active .animate-2 { animation: fadeUp 0.5s ease-out 0.2s both; }
+        .slide.active .animate-3 { animation: fadeUp 0.5s ease-out 0.3s both; }
+        .slide.active .animate-4 { animation: fadeUp 0.5s ease-out 0.4s both; }
+        .slide.active .animate-scale { animation: scaleIn 0.6s ease-out 0.1s both; }
+        .slide.active .title-glow { animation: pulse-glow 4s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="slide-deck">
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 1 — Course Title              -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide active">
+        <div class="title-glow"></div>
+        <div class="pill animate-1">ML Fundamentals · Day 1</div>
+        <h1 class="hero animate-2">Machine Learning<br>Fundamentals</h1>
+        <div class="divider animate-3"></div>
+        <p class="subtitle animate-4">From Zero to Full Pipeline — A Complete Beginner's Course</p>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 2 — Full Course Roadmap       -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Complete Course</div>
+        <h2 class="slide-heading animate-2">What You Will Learn</h2>
+        <div class="roadmap-grid animate-3">
+            <div class="roadmap-item">
+                <span class="day-num">DAY 1</span>
+                <span class="roadmap-text">ML Overview &amp; Python Basics</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 2</span>
+                <span class="roadmap-text">Data Sources &amp; Collection</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 3</span>
+                <span class="roadmap-text">Pandas Deep Dive</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 4</span>
+                <span class="roadmap-text">Handling Missing Values</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 5</span>
+                <span class="roadmap-text">Outlier Detection &amp; Treatment</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 6</span>
+                <span class="roadmap-text">Feature Engineering Part 1</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 7</span>
+                <span class="roadmap-text">Encoding Categorical Variables</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 8</span>
+                <span class="roadmap-text">Feature Scaling</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 9</span>
+                <span class="roadmap-text">Exploratory Data Analysis</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 10</span>
+                <span class="roadmap-text">Data Visualization</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 11</span>
+                <span class="roadmap-text">Statistics &amp; Hypothesis Testing</span>
+            </div>
+            <div class="roadmap-item">
+                <span class="day-num">DAY 12</span>
+                <span class="roadmap-text">Full Pipeline Capstone</span>
+            </div>
+            <div class="roadmap-item coming" style="grid-column: span 2;">
+                <span class="day-num">NEXT</span>
+                <span class="roadmap-text">ML Models · Evaluation · Deployment — Coming Soon</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 3 — What is ML?               -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Section 1</div>
+        <p class="ml-definition animate-2">
+            "Teaching computers to <span>learn from data</span><br>
+            — instead of writing exact rules"
+        </p>
+        <div class="examples-grid animate-3">
+            <div class="example-card">
+                <div class="example-icon">📧</div>
+                <div class="example-text">
+                    <strong>Gmail Spam Filter</strong>
+                    <span>Learns which emails are spam automatically</span>
+                </div>
+            </div>
+            <div class="example-card">
+                <div class="example-icon">🎬</div>
+                <div class="example-text">
+                    <strong>Netflix Recommendations</strong>
+                    <span>Predicts what you want to watch next</span>
+                </div>
+            </div>
+            <div class="example-card">
+                <div class="example-icon">🔓</div>
+                <div class="example-text">
+                    <strong>Face Unlock</strong>
+                    <span>Recognises your face from data patterns</span>
+                </div>
+            </div>
+            <div class="example-card">
+                <div class="example-icon">💳</div>
+                <div class="example-text">
+                    <strong>Fraud Detection</strong>
+                    <span>Flags unusual credit card transactions</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 4 — Three Types of ML         -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Section 2</div>
+        <h2 class="slide-heading animate-2">Three Types of Machine Learning</h2>
+        <div class="types-grid animate-3">
+            <div class="type-card supervised">
+                <span class="type-icon">🎓</span>
+                <div class="type-name">Supervised Learning</div>
+                <div class="type-desc">Learns from <strong>labeled</strong> examples — like studying with an answer key</div>
+                <div class="type-examples">
+                    → Predicting house prices<br>
+                    → Email spam detection<br>
+                    → Disease diagnosis
+                </div>
+            </div>
+            <div class="type-card unsupervised">
+                <span class="type-icon">🔍</span>
+                <div class="type-name">Unsupervised Learning</div>
+                <div class="type-desc">Finds hidden <strong>patterns</strong> in data — no labels needed</div>
+                <div class="type-examples">
+                    → Customer segmentation<br>
+                    → Anomaly detection<br>
+                    → Image compression
+                </div>
+            </div>
+            <div class="type-card reinforcement">
+                <span class="type-icon">🎮</span>
+                <div class="type-name">Reinforcement Learning</div>
+                <div class="type-desc">Learns by <strong>trial &amp; error</strong> — gets rewards or penalties</div>
+                <div class="type-examples">
+                    → Game AI (AlphaGo)<br>
+                    → Self-driving cars<br>
+                    → Robotics
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 5 — ML Lifecycle              -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Section 3</div>
+        <h2 class="slide-heading animate-2">The ML Lifecycle</h2>
+        <p class="subtitle animate-3" style="margin-bottom: 28px;">Every ML project follows these steps — this course covers all of them</p>
+        <div class="lifecycle-flow animate-4">
+            <div class="lifecycle-step">
+                <div class="step-circle">1</div>
+                <div class="step-label">Define<br>Problem</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Collect<br>Data</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Clean &amp;<br>Preprocess</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Explore<br>Data</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Feature<br>Engineering</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">6</div>
+                <div class="step-label">Train<br>Model</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">7</div>
+                <div class="step-label">Evaluate</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">8</div>
+                <div class="step-label">Deploy</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="lifecycle-step">
+                <div class="step-circle">9</div>
+                <div class="step-label">Monitor</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 6 — Python Basics             -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Section 4</div>
+        <h2 class="slide-heading animate-2">Python Basics You Need to Know</h2>
+        <div class="basics-grid animate-3">
+            <div class="basics-card">
+                <div class="basics-card-title">📦 Variables</div>
+                <div class="code-block">
+                    <span class="cm"># Store values in named boxes</span><br>
+                    name &nbsp;&nbsp;&nbsp; = <span class="str">"Alice"</span><br>
+                    age &nbsp;&nbsp;&nbsp;&nbsp;= <span class="num">25</span><br>
+                    salary &nbsp;= <span class="num">48500.50</span><br>
+                    active &nbsp;= <span class="kw">True</span>
+                </div>
+            </div>
+            <div class="basics-card">
+                <div class="basics-card-title">📋 Lists</div>
+                <div class="code-block">
+                    <span class="cm"># Multiple values, ordered</span><br>
+                    fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>]<br>
+                    fruits[<span class="num">0</span>] &nbsp;&nbsp;<span class="cm"># → "apple"</span><br>
+                    fruits[<span class="num">-1</span>] &nbsp;<span class="cm"># → "banana"</span>
+                </div>
+            </div>
+            <div class="basics-card">
+                <div class="basics-card-title">📚 Dictionaries</div>
+                <div class="code-block">
+                    <span class="cm"># Key → Value pairs</span><br>
+                    student = {<br>
+                    &nbsp;&nbsp;<span class="str">"name"</span>: <span class="str">"Bob"</span>,<br>
+                    &nbsp;&nbsp;<span class="str">"grade"</span>: <span class="str">"A"</span><br>
+                    }
+                </div>
+            </div>
+            <div class="basics-card">
+                <div class="basics-card-title">⚙️ Functions</div>
+                <div class="code-block">
+                    <span class="cm"># Reusable blocks of code</span><br>
+                    <span class="kw">def</span> <span class="fn">greet</span>(name):<br>
+                    &nbsp;&nbsp;<span class="kw">return</span> <span class="str">"Hello, "</span> + name<br><br>
+                    <span class="fn">greet</span>(<span class="str">"Charlie"</span>)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 7 — Key Libraries             -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Section 5</div>
+        <h2 class="slide-heading animate-2">Key Python Libraries for ML</h2>
+        <div class="libs-list animate-3">
+            <div class="lib-row">
+                <span class="lib-name">numpy</span>
+                <span class="lib-arrow">→</span>
+                <span class="lib-desc">Fast math &amp; array operations — the foundation of all numeric computing</span>
+                <span class="lib-icon">🔢</span>
+            </div>
+            <div class="lib-row">
+                <span class="lib-name">pandas</span>
+                <span class="lib-arrow">→</span>
+                <span class="lib-desc">Working with data tables — like Excel, but inside Python</span>
+                <span class="lib-icon">📊</span>
+            </div>
+            <div class="lib-row">
+                <span class="lib-name">matplotlib</span>
+                <span class="lib-arrow">→</span>
+                <span class="lib-desc">Creating charts &amp; graphs — visualise your data</span>
+                <span class="lib-icon">📈</span>
+            </div>
+            <div class="lib-row">
+                <span class="lib-name">seaborn</span>
+                <span class="lib-arrow">→</span>
+                <span class="lib-desc">Beautiful statistical visualisations built on matplotlib</span>
+                <span class="lib-icon">🎨</span>
+            </div>
+            <div class="lib-row">
+                <span class="lib-name">sklearn</span>
+                <span class="lib-arrow">→</span>
+                <span class="lib-desc">Machine learning algorithms — scikit-learn, the main ML toolkit</span>
+                <span class="lib-icon">🤖</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 8 — Day 1 Summary             -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1">Day 1 — Wrap Up</div>
+        <h2 class="slide-heading animate-2">Key Takeaways</h2>
+        <div class="checklist animate-3">
+            <div class="check-item">
+                <span class="check-mark">✓</span>
+                <span class="check-text">ML teaches computers to <span>learn from data</span>, not from hand-written rules</span>
+            </div>
+            <div class="check-item">
+                <span class="check-mark">✓</span>
+                <span class="check-text">Three main types: <span>Supervised</span>, <span>Unsupervised</span>, <span>Reinforcement</span> Learning</span>
+            </div>
+            <div class="check-item">
+                <span class="check-mark">✓</span>
+                <span class="check-text">The ML Lifecycle: <span>collect → clean → analyse → model → deploy → monitor</span></span>
+            </div>
+            <div class="check-item">
+                <span class="check-mark">✓</span>
+                <span class="check-text">Python essentials: <span>variables, lists, dictionaries, functions</span></span>
+            </div>
+            <div class="check-item">
+                <span class="check-mark">✓</span>
+                <span class="check-text">Core libraries: <span>numpy · pandas · matplotlib · seaborn · sklearn</span></span>
+            </div>
+        </div>
+        <div class="next-banner animate-4">
+            <span class="next-banner-icon">▶</span>
+            <span class="next-banner-text">Next Up: Day 2 — Data Sources &amp; Collection</span>
+        </div>
+    </div>
+
+</div><!-- /.slide-deck -->
+
+<!-- Navigation -->
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()" title="Previous (←)">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">8</span></span>
+    <button class="nav-btn" onclick="nextSlide()" title="Next (→)">→</button>
+</div>
+
+<script>
+    let current = 1;
+    const slides = document.querySelectorAll('.slide');
+    const total  = slides.length;
+    document.getElementById('total').textContent = total;
+
+    function showSlide(n) {
+        if (n < 1) n = 1;
+        if (n > total) n = total;
+        current = n;
+        slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+        document.getElementById('current').textContent = n;
+        document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+        if (e.key === 'ArrowLeft')                    { e.preventDefault(); prevSlide(); }
+    });
+
+    showSlide(1);
+</script>
+</body>
+</html>
