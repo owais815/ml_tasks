@@ -153,56 +153,162 @@
             pointer-events: none;
         }
 
-        /* ── SLIDE 2: Roadmap grid ── */
-        .roadmap-grid {
+        /* ── COURSE OVERVIEW SLIDES ── */
+
+        /* Module overview grid - 6 boxes */
+        .modules-overview {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 20px;
+        }
+        .mod-box {
+            border-radius: 12px;
+            padding: 22px 20px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            position: relative;
+            overflow: hidden;
+        }
+        .mod-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .mod-box.m1::before { background: linear-gradient(90deg,#6366f1,#818cf8); }
+        .mod-box.m2::before { background: linear-gradient(90deg,#3b82f6,#06b6d4); }
+        .mod-box.m3::before { background: linear-gradient(90deg,#34d399,#059669); }
+        .mod-box.m4::before { background: linear-gradient(90deg,#06b6d4,#0891b2); }
+        .mod-box.m5::before { background: linear-gradient(90deg,#f97316,#ef4444); }
+        .mod-box.m6::before { background: linear-gradient(90deg,#ec4899,#a855f7); }
+        .mod-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .mod-box.m1 .mod-num { color: #818cf8; }
+        .mod-box.m2 .mod-num { color: #60a5fa; }
+        .mod-box.m3 .mod-num { color: #34d399; }
+        .mod-box.m4 .mod-num { color: #06b6d4; }
+        .mod-box.m5 .mod-num { color: #f97316; }
+        .mod-box.m6 .mod-num { color: #ec4899; }
+        .mod-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        .mod-topics {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+        .mod-count {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.06);
+            color: var(--muted);
+        }
+
+        /* Per-module detail slides */
+        .module-detail {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 32px;
             width: 100%;
             max-width: 1000px;
             margin-top: 20px;
+            align-items: start;
         }
-
-        .roadmap-item {
+        .mod-left {
+            border-radius: 14px;
+            padding: 28px 24px;
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            transition: border-color 0.2s;
         }
-        .roadmap-item:hover { border-color: rgba(99,102,241,0.4); }
-
-        .day-num {
+        .mod-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .mod-left-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 16px;
+        }
+        .mod-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .mod-stat-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .mod-stat-row span { color: #fff; font-weight: 600; }
+        .mod-right {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .lesson-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 11px 16px;
+        }
+        .lesson-num {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 500;
-            color: var(--accent2);
-            background: rgba(99,102,241,0.12);
-            border-radius: 5px;
-            padding: 3px 7px;
-            white-space: nowrap;
+            min-width: 28px;
             flex-shrink: 0;
         }
-
-        .roadmap-text {
+        .lesson-title {
             font-size: 13px;
-            font-weight: 500;
             color: var(--text);
             line-height: 1.4;
         }
-
-        .roadmap-item.coming {
-            border-color: rgba(251,191,36,0.2);
-            background: rgba(251,191,36,0.04);
+        .lesson-row.highlight {
+            border-color: rgba(99,102,241,0.3);
+            background: rgba(99,102,241,0.06);
         }
-        .roadmap-item.coming .day-num {
-            color: var(--yellow);
-            background: rgba(251,191,36,0.12);
+        .lesson-tag {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 10px;
+            flex-shrink: 0;
         }
-        .roadmap-item.coming .roadmap-text { color: var(--yellow); }
+        .tag-project { background: rgba(52,211,153,.15); color: #34d399; }
+        .tag-assign  { background: rgba(251,191,36,.15);  color: #fbbf24; }
+        .tag-mini    { background: rgba(248,113,113,.15); color: #f87171; }
 
         /* ── SLIDE 3: What is ML ── */
         .ml-definition {
@@ -571,6 +677,51 @@
         .slide.active .animate-4 { animation: fadeUp 0.5s ease-out 0.4s both; }
         .slide.active .animate-scale { animation: scaleIn 0.6s ease-out 0.1s both; }
         .slide.active .title-glow { animation: pulse-glow 4s ease-in-out infinite; }
+    
+        /* ── Branding ── */
+        .branding {
+            position: fixed;
+            bottom: 28px;
+            left: 32px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+            background: rgba(11,15,26,0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 100px;
+            padding: 7px 16px 7px 12px;
+        }
+        .brand-dot {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px; font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .brand-author {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px; font-weight: 700;
+            color: #f1f5f9;
+        }
+        .brand-sep {
+            color: rgba(255,255,255,0.18);
+            font-size: 11px;
+        }
+        .brand-co {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px; font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.3px;
+        }
+
     </style>
 </head>
 <body>
@@ -588,66 +739,251 @@
         <h1 class="hero animate-2">Machine Learning<br>Fundamentals</h1>
         <div class="divider animate-3"></div>
         <p class="subtitle animate-4">From Zero to Full Pipeline — A Complete Beginner's Course</p>
+
+        <!-- Instructor card -->
+        <div class="animate-4" style="display:flex;align-items:center;gap:14px;margin-top:32px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);border-radius:100px;padding:10px 22px 10px 12px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#818cf8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;">O</div>
+            <div style="text-align:left;">
+                <div style="font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Your Instructor</div>
+                <div style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">Owais &nbsp;<span style="background:linear-gradient(135deg,#818cf8,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">· Grafiqly</span></div>
+            </div>
+        </div>
     </div>
 
     <!-- ═══════════════════════════════════ -->
-    <!-- SLIDE 2 — Full Course Roadmap       -->
+    <!-- SLIDE 2 — Full Course At a Glance  -->
     <!-- ═══════════════════════════════════ -->
     <div class="slide">
-        <div class="label animate-1">Complete Course</div>
-        <h2 class="slide-heading animate-2">What You Will Learn</h2>
-        <div class="roadmap-grid animate-3">
-            <div class="roadmap-item">
-                <span class="day-num">DAY 1</span>
-                <span class="roadmap-text">ML Overview &amp; Python Basics</span>
+        <div class="label animate-1">Complete Course — 6 Modules · 63 Lessons · 47+ Hours</div>
+        <h2 class="slide-heading animate-2">Everything You Will Learn</h2>
+        <div class="modules-overview animate-3">
+            <div class="mod-box m1">
+                <div class="mod-num">Module 1</div>
+                <div class="mod-title">Data Science Foundations</div>
+                <div class="mod-topics">Python · Pandas · Missing Values<br>Outliers · Feature Engineering<br>EDA · Visualization · Statistics</div>
+                <span class="mod-count">12 Lessons</span>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 2</span>
-                <span class="roadmap-text">Data Sources &amp; Collection</span>
+            <div class="mod-box m2">
+                <div class="mod-num">Module 2</div>
+                <div class="mod-title">Regression &amp; Model Evaluation</div>
+                <div class="mod-topics">Linear Regression · Multiple Regression<br>Ridge · LASSO · Elastic Net<br>Cross-Validation · Error Metrics</div>
+                <span class="mod-count">8 Lessons</span>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 3</span>
-                <span class="roadmap-text">Pandas Deep Dive</span>
+            <div class="mod-box m3">
+                <div class="mod-num">Module 3</div>
+                <div class="mod-title">Classification Algorithms</div>
+                <div class="mod-topics">Logistic Regression · Decision Trees<br>Random Forest · Ensemble Methods<br>SMOTE · ROC-AUC · F1 Score</div>
+                <span class="mod-count">10 Lessons</span>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 4</span>
-                <span class="roadmap-text">Handling Missing Values</span>
+            <div class="mod-box m4">
+                <div class="mod-num">Module 4</div>
+                <div class="mod-title">Unsupervised Learning</div>
+                <div class="mod-topics">K-Means · DBSCAN · Hierarchical<br>PCA · Dimensionality Reduction<br>Cluster Evaluation Methods</div>
+                <span class="mod-count">9 Lessons</span>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 5</span>
-                <span class="roadmap-text">Outlier Detection &amp; Treatment</span>
+            <div class="mod-box m5">
+                <div class="mod-num">Module 5</div>
+                <div class="mod-title">Deep Learning &amp; Neural Networks</div>
+                <div class="mod-topics">ANNs · CNNs · RNNs · LSTM<br>Autoencoders · GANs · Keras<br>Reinforcement Learning</div>
+                <span class="mod-count">14 Lessons</span>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 6</span>
-                <span class="roadmap-text">Feature Engineering Part 1</span>
+            <div class="mod-box m6">
+                <div class="mod-num">Module 6</div>
+                <div class="mod-title">Recommendation Systems &amp; Capstone</div>
+                <div class="mod-topics">Collaborative Filtering · Content-Based<br>Hybrid Systems · Full Capstone Project<br>Peer Review · Final Presentation</div>
+                <span class="mod-count">13 Lessons</span>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 7</span>
-                <span class="roadmap-text">Encoding Categorical Variables</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 3 — Module 1 Detail          -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1" style="color:#818cf8;">Module 1 of 6</div>
+        <div class="module-detail animate-2">
+            <div class="mod-left" style="border-top:3px solid #6366f1;">
+                <span class="mod-badge" style="color:#818cf8;">Module 1</span>
+                <div class="mod-left-title">Data Science<br>Foundations</div>
+                <div class="mod-stat">
+                    <div class="mod-stat-row">📚 <span>12 Lessons</span></div>
+                    <div class="mod-stat-row">⏱ <span>~8 Hours</span></div>
+                    <div class="mod-stat-row">🎯 <span>Graded Assignment</span></div>
+                    <div class="mod-stat-row">🐍 <span>Python · Pandas · sklearn</span></div>
+                </div>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 8</span>
-                <span class="roadmap-text">Feature Scaling</span>
+            <div class="mod-right">
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#818cf8;">01</span><span class="lesson-title">Course Intro &amp; ML Overview</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">02</span><span class="lesson-title">Data Sources &amp; Collection</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">03</span><span class="lesson-title">Pandas Deep Dive</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">04</span><span class="lesson-title">Handling Missing Values</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">05</span><span class="lesson-title">Outlier Detection &amp; Treatment</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">06</span><span class="lesson-title">Feature Engineering Part 1</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">07</span><span class="lesson-title">Feature Engineering Part 2 — Encoding</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">08</span><span class="lesson-title">Feature Scaling Techniques</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">09</span><span class="lesson-title">Exploratory Data Analysis (EDA)</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">10</span><span class="lesson-title">Data Visualization — Matplotlib &amp; Seaborn</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#818cf8;">11</span><span class="lesson-title">Statistical Analysis &amp; Hypothesis Testing</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#818cf8;">12</span><span class="lesson-title">Review &amp; Graded Assignment</span><span class="lesson-tag tag-assign">Assignment</span></div>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 9</span>
-                <span class="roadmap-text">Exploratory Data Analysis</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 4 — Module 2 Detail          -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1" style="color:#60a5fa;">Module 2 of 6</div>
+        <div class="module-detail animate-2">
+            <div class="mod-left" style="border-top:3px solid #3b82f6;">
+                <span class="mod-badge" style="color:#60a5fa;">Module 2</span>
+                <div class="mod-left-title">Regression &amp;<br>Model Evaluation</div>
+                <div class="mod-stat">
+                    <div class="mod-stat-row">📚 <span>8 Lessons</span></div>
+                    <div class="mod-stat-row">⏱ <span>~6 Hours</span></div>
+                    <div class="mod-stat-row">🎯 <span>Mini Project + Assignment</span></div>
+                    <div class="mod-stat-row">🐍 <span>scikit-learn · NumPy</span></div>
+                </div>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 10</span>
-                <span class="roadmap-text">Data Visualization</span>
+            <div class="mod-right">
+                <div class="lesson-row"><span class="lesson-num" style="color:#60a5fa;">01</span><span class="lesson-title">Intro to Supervised Learning &amp; Simple Linear Regression</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#60a5fa;">02</span><span class="lesson-title">Multiple Linear Regression</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#60a5fa;">03</span><span class="lesson-title">Model Evaluation &amp; Error Metrics (MAE, MSE, RMSE, R²)</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#60a5fa;">04</span><span class="lesson-title">Overfitting, Underfitting &amp; Cross-Validation</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#60a5fa;">05</span><span class="lesson-title">Ridge Regression — L2 Regularisation</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#60a5fa;">06</span><span class="lesson-title">LASSO &amp; Elastic Net — L1 + Combined</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#60a5fa;">07</span><span class="lesson-title">Regression Mini Project</span><span class="lesson-tag tag-mini">Mini Project</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#60a5fa;">08</span><span class="lesson-title">Review &amp; Graded Assignment</span><span class="lesson-tag tag-assign">Assignment</span></div>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 11</span>
-                <span class="roadmap-text">Statistics &amp; Hypothesis Testing</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 5 — Module 3 Detail          -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1" style="color:#34d399;">Module 3 of 6</div>
+        <div class="module-detail animate-2">
+            <div class="mod-left" style="border-top:3px solid #34d399;">
+                <span class="mod-badge" style="color:#34d399;">Module 3</span>
+                <div class="mod-left-title">Classification<br>Algorithms</div>
+                <div class="mod-stat">
+                    <div class="mod-stat-row">📚 <span>10 Lessons</span></div>
+                    <div class="mod-stat-row">⏱ <span>~7.5 Hours</span></div>
+                    <div class="mod-stat-row">🎯 <span>Mini Project + Assignment</span></div>
+                    <div class="mod-stat-row">🐍 <span>scikit-learn · imbalanced-learn</span></div>
+                </div>
             </div>
-            <div class="roadmap-item">
-                <span class="day-num">DAY 12</span>
-                <span class="roadmap-text">Full Pipeline Capstone</span>
+            <div class="mod-right">
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">01</span><span class="lesson-title">Intro to Classification &amp; Logistic Regression</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">02</span><span class="lesson-title">Decision Trees</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">03</span><span class="lesson-title">Random Forest</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">04</span><span class="lesson-title">Ensemble Learning Methods</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">05</span><span class="lesson-title">Handling Imbalanced Datasets</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">06</span><span class="lesson-title">Oversampling &amp; Undersampling — SMOTE</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">07</span><span class="lesson-title">Classification Metrics — Accuracy, Precision, Recall</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#34d399;">08</span><span class="lesson-title">F1-Score, ROC-AUC &amp; Confusion Matrix</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#34d399;">09</span><span class="lesson-title">Classification Mini Project</span><span class="lesson-tag tag-mini">Mini Project</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#34d399;">10</span><span class="lesson-title">Review &amp; Graded Assignment</span><span class="lesson-tag tag-assign">Assignment</span></div>
             </div>
-            <div class="roadmap-item coming" style="grid-column: span 2;">
-                <span class="day-num">NEXT</span>
-                <span class="roadmap-text">ML Models · Evaluation · Deployment — Coming Soon</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 6 — Module 4 Detail          -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1" style="color:#06b6d4;">Module 4 of 6</div>
+        <div class="module-detail animate-2">
+            <div class="mod-left" style="border-top:3px solid #06b6d4;">
+                <span class="mod-badge" style="color:#06b6d4;">Module 4</span>
+                <div class="mod-left-title">Unsupervised<br>Learning &amp; PCA</div>
+                <div class="mod-stat">
+                    <div class="mod-stat-row">📚 <span>9 Lessons</span></div>
+                    <div class="mod-stat-row">⏱ <span>~7 Hours</span></div>
+                    <div class="mod-stat-row">🎯 <span>Mini Project + Assignment</span></div>
+                    <div class="mod-stat-row">🐍 <span>scikit-learn · SciPy</span></div>
+                </div>
+            </div>
+            <div class="mod-right">
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">01</span><span class="lesson-title">Intro to Unsupervised Learning &amp; K-Means</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">02</span><span class="lesson-title">K-Means Deep Dive &amp; Choosing K</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">03</span><span class="lesson-title">DBSCAN Clustering</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">04</span><span class="lesson-title">Hierarchical Clustering</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">05</span><span class="lesson-title">Dimensionality Reduction &amp; PCA</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">06</span><span class="lesson-title">The Curse of Dimensionality</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#06b6d4;">07</span><span class="lesson-title">Cluster Evaluation Methods</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#06b6d4;">08</span><span class="lesson-title">Unsupervised ML Mini Project</span><span class="lesson-tag tag-mini">Mini Project</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#06b6d4;">09</span><span class="lesson-title">Review &amp; Graded Assignment</span><span class="lesson-tag tag-assign">Assignment</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 7 — Module 5 Detail          -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1" style="color:#f97316;">Module 5 of 6</div>
+        <div class="module-detail animate-2">
+            <div class="mod-left" style="border-top:3px solid #f97316;">
+                <span class="mod-badge" style="color:#f97316;">Module 5</span>
+                <div class="mod-left-title">Deep Learning &amp;<br>Neural Networks</div>
+                <div class="mod-stat">
+                    <div class="mod-stat-row">📚 <span>14 Lessons</span></div>
+                    <div class="mod-stat-row">⏱ <span>~12 Hours</span></div>
+                    <div class="mod-stat-row">🎯 <span>CNN Project + Assignment</span></div>
+                    <div class="mod-stat-row">🐍 <span>Keras · TensorFlow</span></div>
+                </div>
+            </div>
+            <div class="mod-right" style="gap:6px;">
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">01</span><span class="lesson-title">Intro to Deep Learning &amp; Artificial Neural Networks</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">02</span><span class="lesson-title">Activation Functions — ReLU, Sigmoid, Softmax</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">03</span><span class="lesson-title">Forward &amp; Back Propagation</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">04</span><span class="lesson-title">Building ANNs with Keras — Full Pipeline</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">05</span><span class="lesson-title">CNNs — Architecture</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">06</span><span class="lesson-title">CNNs — Training &amp; Image Classification</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#f97316;">07</span><span class="lesson-title">CNN Mini Project — Image Classification</span><span class="lesson-tag tag-mini">Project</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">08</span><span class="lesson-title">Recurrent Neural Networks (RNN)</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">09</span><span class="lesson-title">LSTM &amp; GRU</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">10</span><span class="lesson-title">Autoencoders</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">11</span><span class="lesson-title">Generative Adversarial Networks (GANs)</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">12</span><span class="lesson-title">Reinforcement Learning — Foundations</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#f97316;">13</span><span class="lesson-title">Reinforcement Learning — Policies &amp; Q-Learning</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#f97316;">14</span><span class="lesson-title">Review &amp; Deep Learning Graded Assignment</span><span class="lesson-tag tag-assign">Assignment</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- SLIDE 8 — Module 6 Detail          -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="slide">
+        <div class="label animate-1" style="color:#ec4899;">Module 6 of 6</div>
+        <div class="module-detail animate-2">
+            <div class="mod-left" style="border-top:3px solid #ec4899;">
+                <span class="mod-badge" style="color:#ec4899;">Module 6</span>
+                <div class="mod-left-title">Recommendation<br>Systems &amp; Capstone</div>
+                <div class="mod-stat">
+                    <div class="mod-stat-row">📚 <span>13 Lessons</span></div>
+                    <div class="mod-stat-row">⏱ <span>~10 Hours</span></div>
+                    <div class="mod-stat-row">🎯 <span>Full Capstone Project</span></div>
+                    <div class="mod-stat-row">🎓 <span>Final Presentation</span></div>
+                </div>
+            </div>
+            <div class="mod-right" style="gap:6px;">
+                <div class="lesson-row"><span class="lesson-num" style="color:#ec4899;">01</span><span class="lesson-title">Recommendation Systems — Intro &amp; Types</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#ec4899;">02</span><span class="lesson-title">Collaborative Filtering</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#ec4899;">03</span><span class="lesson-title">Content-Based Filtering &amp; Hybrid Systems</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">04</span><span class="lesson-title">Capstone Project Planning</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">05</span><span class="lesson-title">Capstone: Data Preprocessing</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">06</span><span class="lesson-title">Capstone: Model Development</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">07</span><span class="lesson-title">Capstone: Neural Network Training</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">08</span><span class="lesson-title">Capstone: Recommendation System Implementation</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">09</span><span class="lesson-title">Capstone: Model Evaluation &amp; Optimisation</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">10</span><span class="lesson-title">Capstone: Results Visualisation &amp; Analysis</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">11</span><span class="lesson-title">Capstone: Documentation &amp; Report Writing</span><span class="lesson-tag tag-project">Capstone</span></div>
+                <div class="lesson-row"><span class="lesson-num" style="color:#ec4899;">12</span><span class="lesson-title">Peer Review &amp; Presentation Prep</span></div>
+                <div class="lesson-row highlight"><span class="lesson-num" style="color:#ec4899;">13</span><span class="lesson-title">Final Presentation &amp; Course Wrap-Up</span><span class="lesson-tag tag-assign">Final</span></div>
             </div>
         </div>
     </div>
@@ -915,7 +1251,7 @@
 <!-- Navigation -->
 <div class="nav-controls">
     <button class="nav-btn" onclick="prevSlide()" title="Previous (←)">←</button>
-    <span class="slide-counter"><span id="current">1</span> / <span id="total">8</span></span>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">15</span></span>
     <button class="nav-btn" onclick="nextSlide()" title="Next (→)">→</button>
 </div>
 
@@ -944,5 +1280,14 @@
 
     showSlide(1);
 </script>
+
+<!-- Branding -->
+<div class="branding">
+    <div class="brand-dot">G</div>
+    <span class="brand-author">Owais</span>
+    <span class="brand-sep">·</span>
+    <span class="brand-co">Grafiqly</span>
+</div>
+
 </body>
 </html>

@@ -149,9 +149,6 @@ def detect_outliers_iqr(series, label):
     print(f"    Lower fence = {lower_fence:.2f}")
     print(f"    Upper fence = {upper_fence:.2f}")
 
-    # Boolean mask: True where value is outside the fences
-    outlier_mask = (series < lower_fence) | (series > upper_fence)
-    return outlier_mask, lower_fence, upper_fence
 
 print("IQR outlier detection:")
 purchase_mask, p_low, p_high = detect_outliers_iqr(df["purchase_amount"], "Purchase Amount")
