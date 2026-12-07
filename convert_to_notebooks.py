@@ -8,6 +8,11 @@ import nbformat
 import os
 import re
 
+import helpers.date_helper
+import helpers.file_helper
+import helpers.string_helper
+import helpers.validation_helper
+
 # Map each .py file to its notebook output path
 scripts = [
     ("day01_intro/day01_ml_overview.py",                    "day01_intro/Day01_ML_Overview.ipynb"),
