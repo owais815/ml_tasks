@@ -26,5 +26,4 @@ data/day08_scaled.csv
 data/day12_model_ready.csv
 data/sample_customers.json
 data/customers.db
-config.bat
 node_modules
